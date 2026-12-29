@@ -8,6 +8,7 @@ export class IndustrialEnvironment {
     this.height = height;
     this.conveyorSpeed = 75;
     this.beltOffset = 0;
+    this.showGrid = true;
 
     this.conveyor = {
       x: 0,
@@ -69,6 +70,11 @@ export class IndustrialEnvironment {
     ctx.save();
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, this.width, this.height);
+
+    if (!this.showGrid) {
+      ctx.restore();
+      return;
+    }
 
     ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
     ctx.lineWidth = 1;

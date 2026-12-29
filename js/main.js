@@ -77,6 +77,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const settingsModal = document.getElementById("settings-modal");
   const exitModal = document.getElementById("exit-modal");
   const settingAudio = document.getElementById("setting-audio");
+  const settingGrid = document.getElementById("setting-grid");
 
   const endScreen = document.getElementById("end-screen");
   const endPanel = endScreen?.querySelector(".end-panel");
@@ -154,6 +155,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const showMainMenu = () => {
     game.stop();
+    endScreen?.classList.add("hidden");
     hud.classList.add("hidden");
     tutorialOverlay?.classList.add("hidden");
     levelSelectScreen.classList.add("hidden");
@@ -162,6 +164,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const showLevelSelect = () => {
     game.stop();
+    endScreen?.classList.add("hidden");
     renderLevelCards(levelCardsContainer, startSelectedLevel);
     hud.classList.add("hidden");
     tutorialOverlay?.classList.add("hidden");
@@ -197,6 +200,9 @@ window.addEventListener("DOMContentLoaded", () => {
   settingsBtn?.addEventListener("click", () => settingsModal?.classList.remove("hidden"));
   settingAudio?.addEventListener("change", () => {
     game.sound.setEnabled(settingAudio.checked);
+  });
+  settingGrid?.addEventListener("change", () => {
+    game.environment.showGrid = settingGrid.checked;
   });
   exitBtn?.addEventListener("click", () => {
     window.close();
