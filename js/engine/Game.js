@@ -67,6 +67,8 @@ export class Game {
     this.correctAttempts = 0;
     this.mistakes = 0;
     this.levelCompleted = false;
+    this.particles = [];
+    this.feedback = null;
     this.environment.conveyorSpeed = level.conveyorSpeed ?? 75;
     this.spawnInterval = level.spawnInterval ?? 3.2;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
