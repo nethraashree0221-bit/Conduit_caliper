@@ -10,9 +10,11 @@ import { SoundManager } from "./SoundManager.js";
 export class Game {
   /**
    * @param {HTMLCanvasElement} canvas
+   * @param {(result: { status: "victory" | "gameover" | "level-complete", score: number, accuracy: number, mistakes: number, nextLevel: object | null }) => void} [onGameEnd]
    */
-  constructor(canvas) {
+  constructor(canvas, onGameEnd = null) {
     this.canvas = canvas;
+    this.onGameEnd = onGameEnd;
     this.ctx = canvas.getContext("2d");
     this.width = canvas.width;
     this.height = canvas.height;
@@ -476,15 +478,18 @@ export class Game {
   applyDamage(amount) {
     this.health = Math.max(0, this.health - amount);
     if (this.health === 0) {
-      this.isRunning = false;
-      this.feedback = {
-        text: "SYSTEM FAILURE! CLICK LEVELS TO RETRY",
-        x: this.width / 2,
-        y: this.height / 2,
-        color: "#ef4444",
-        timer: 3.0,
-      };
-      this.render();
+      this.stop();
+      const accuracy =
+        this.totalAttempts === 0
+          ? 100
+          : Math.round((this.correctAttempts / this.totalAttempts) * 100);
+      this.onGameEnd?.({
+        status: "gameover",
+        score: this.score,
+        accuracy,
+        mistakes: this.mistakes,
+        nextLevel: null,
+      });
     }
   }
 
@@ -499,20 +504,27 @@ export class Game {
     if (!this.levelCompleted && this.score >= 300) {
       this.levelCompleted = true;
       const idx = LEVELS.findIndex((l) => l.id === this.currentLevel.id);
-      if (idx !== -1 && idx + 1 < LEVELS.length) {
-        const nextId = LEVELS[idx + 1].id;
-        if (!progress.unlockedIds.includes(nextId)) {
-          progress.unlockedIds.push(nextId);
-        }
+      const nextLevel = idx !== -1 && idx + 1 < LEVELS.length ? LEVELS[idx + 1] : null;
+      if (nextLevel && !progress.unlockedIds.includes(nextLevel.id)) {
+        progress.unlockedIds.push(nextLevel.id);
       }
       this.sound.playLevelComplete();
-      this.feedback = {
-        text: "LEVEL COMPLETE! PROGRESS SAVED",
-        x: this.width / 2,
-        y: 80,
-        color: "#22c55e",
-        timer: 2.0,
-      };
+      saveProgress(progress);
+      this.stop();
+
+      const accuracy =
+        this.totalAttempts === 0
+          ? 100
+          : Math.round((this.correctAttempts / this.totalAttempts) * 100);
+
+      this.onGameEnd?.({
+        status: nextLevel ? "level-complete" : "victory",
+        score: this.score,
+        accuracy,
+        mistakes: this.mistakes,
+        nextLevel,
+      });
+      return;
     }
 
     saveProgress(progress);

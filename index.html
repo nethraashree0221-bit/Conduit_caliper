@@ -139,6 +139,25 @@
         </div>
       </div>
     </div>
+
+    <!-- Winning / Losing / Level Completion Screen -->
+    <div id="end-screen" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="modal-panel end-panel">
+        <span id="end-tag" class="system-tag">STATUS</span>
+        <h2 id="end-title">Level Complete</h2>
+        <p id="end-subtitle">Inspection metrics recorded.</p>
+        <div class="end-stats">
+          <div class="end-stat"><span>Score</span><strong id="end-score">0</strong></div>
+          <div class="end-stat"><span>Accuracy</span><strong id="end-accuracy">100%</strong></div>
+          <div class="end-stat"><span>Mistakes</span><strong id="end-mistakes">0</strong></div>
+        </div>
+        <div class="end-actions">
+          <button id="end-next-btn" class="hud-btn primary-btn" type="button">Next Level</button>
+          <button id="end-retry-btn" class="hud-btn" type="button">Replay</button>
+          <button id="end-levels-btn" class="hud-btn" type="button">Levels</button>
+        </div>
+      </div>
+    </div>
     <div id="level-select-screen" class="hidden">
       <div class="level-select-top-bar">
         <button id="back-to-menu" class="hud-btn" type="button">&larr; Main Menu</button>

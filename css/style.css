@@ -642,3 +642,67 @@ body {
 .primary-btn:hover {
   background: #0369a1;
 }
+
+/* Winning / Losing / Level Completion Screen */
+.end-panel {
+  text-align: center;
+  width: 460px;
+}
+
+.end-panel.victory {
+  border-top-color: #22c55e;
+}
+
+.end-panel.gameover {
+  border-top-color: #ef4444;
+}
+
+.end-panel.level-complete {
+  border-top-color: #38bdf8;
+}
+
+.end-panel h2 {
+  font-size: 26px;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.end-panel p {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 18px;
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.end-stat {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.end-stat span {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.end-stat strong {
+  font-size: 18px;
+  color: #f8fafc;
+}
+
+.end-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}

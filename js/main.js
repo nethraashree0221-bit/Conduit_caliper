@@ -78,6 +78,21 @@ window.addEventListener("DOMContentLoaded", () => {
   const exitModal = document.getElementById("exit-modal");
   const settingAudio = document.getElementById("setting-audio");
 
+  const endScreen = document.getElementById("end-screen");
+  const endPanel = endScreen?.querySelector(".end-panel");
+  const endTag = document.getElementById("end-tag");
+  const endTitle = document.getElementById("end-title");
+  const endSubtitle = document.getElementById("end-subtitle");
+  const endScore = document.getElementById("end-score");
+  const endAccuracy = document.getElementById("end-accuracy");
+  const endMistakes = document.getElementById("end-mistakes");
+  const endNextBtn = document.getElementById("end-next-btn");
+  const endRetryBtn = document.getElementById("end-retry-btn");
+  const endLevelsBtn = document.getElementById("end-levels-btn");
+
+  let activeLevel = LEVELS[0];
+  let pendingNextLevel = null;
+
   const tutorialOverlay = document.getElementById("tutorial-overlay");
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
   const tutorialTitle = document.getElementById("tutorial-title");
@@ -93,7 +108,36 @@ window.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const game = new Game(canvas);
+  const showEndScreen = ({ status, score, accuracy, mistakes, nextLevel }) => {
+    pendingNextLevel = nextLevel;
+    endPanel?.classList.remove("victory", "gameover", "level-complete");
+    endPanel?.classList.add(status);
+
+    if (status === "victory") {
+      if (endTag) endTag.textContent = "SYS // ALL LEVELS CLEARED";
+      if (endTitle) endTitle.textContent = "Victory!";
+      if (endSubtitle) endSubtitle.textContent = "All industrial conduit lines calibrated.";
+      endNextBtn?.classList.add("hidden");
+    } else if (status === "gameover") {
+      if (endTag) endTag.textContent = "SYS // SYSTEM FAILURE";
+      if (endTitle) endTitle.textContent = "Inspection Failed";
+      if (endSubtitle) endSubtitle.textContent = "Health depleted. Recalibrate and retry.";
+      endNextBtn?.classList.add("hidden");
+    } else {
+      if (endTag) endTag.textContent = "SYS // STAGE CLEARED";
+      if (endTitle) endTitle.textContent = "Level Complete";
+      if (endSubtitle) endSubtitle.textContent = "Progress saved. Ready for the next station.";
+      endNextBtn?.classList.remove("hidden");
+    }
+
+    if (endScore) endScore.textContent = String(score);
+    if (endAccuracy) endAccuracy.textContent = `${accuracy}%`;
+    if (endMistakes) endMistakes.textContent = String(mistakes);
+
+    endScreen?.classList.remove("hidden");
+  };
+
+  const game = new Game(canvas, showEndScreen);
 
   const renderTutorialStep = () => {
     const step = TUTORIAL_STEPS[tutorialIndex];
@@ -126,6 +170,8 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   const startSelectedLevel = (level) => {
+    activeLevel = level;
+    endScreen?.classList.add("hidden");
     mainMenuScreen.classList.add("hidden");
     levelSelectScreen.classList.add("hidden");
     tutorialOverlay?.classList.add("hidden");
@@ -179,6 +225,15 @@ window.addEventListener("DOMContentLoaded", () => {
 
   backToLevelsBtn?.addEventListener("click", showLevelSelect);
   backToMenuBtn?.addEventListener("click", showMainMenu);
+
+  endNextBtn?.addEventListener("click", () => {
+    if (pendingNextLevel) startSelectedLevel(pendingNextLevel);
+  });
+  endRetryBtn?.addEventListener("click", () => startSelectedLevel(activeLevel));
+  endLevelsBtn?.addEventListener("click", () => {
+    endScreen?.classList.add("hidden");
+    showLevelSelect();
+  });
 
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {
