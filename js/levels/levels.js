@@ -7,6 +7,9 @@ export const LEVELS = [
     unlocked: true,
     conduitDiameter: 120,
     tolerance: 6.0,
+    conveyorSpeed: 35,
+    spawnInterval: 4.5,
+    simpleWidths: [50, 80, 100, 120],
   },
   {
     id: "precision-challenges",

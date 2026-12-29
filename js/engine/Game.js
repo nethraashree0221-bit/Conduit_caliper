@@ -50,8 +50,10 @@ export class Game {
     this.totalAttempts = 0;
     this.correctAttempts = 0;
     this.mistakes = 0;
+    this.environment.conveyorSpeed = level.conveyorSpeed ?? 75;
+    this.spawnInterval = level.spawnInterval ?? 3.2;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
-    this.conduits = [Conduit.createRandom(160, 160), Conduit.createRandom(460, 160)];
+    this.conduits = [this.spawnConduit(160), this.spawnConduit(460)];
     this.spawnTimer = 0;
 
     if (this.levelNameEl) {
@@ -69,6 +71,18 @@ export class Game {
   stop() {
     this.isRunning = false;
     this.ctx.clearRect(0, 0, this.width, this.height);
+  }
+
+  /**
+   * Spawn a conduit appropriate for the active level.
+   * @param {number} x
+   * @returns {Conduit}
+   */
+  spawnConduit(x) {
+    if (this.currentLevel?.simpleWidths?.length) {
+      return Conduit.createSimple(x, 160, this.currentLevel.simpleWidths);
+    }
+    return Conduit.createRandom(x, 160);
   }
 
   /**
@@ -99,7 +113,7 @@ export class Game {
     this.spawnTimer += dt;
     if (this.spawnTimer >= this.spawnInterval) {
       this.spawnTimer = 0;
-      this.conduits.push(Conduit.createRandom(-90, 160));
+      this.conduits.push(this.spawnConduit(-90));
     }
 
     for (const conduit of this.conduits) {

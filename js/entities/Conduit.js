@@ -36,6 +36,22 @@ export class Conduit {
   }
 
   /**
+   * Generate a conduit part from a list of simple round widths.
+   * @param {number} x
+   * @param {number} y
+   * @param {number[]} widths
+   * @returns {Conduit}
+   */
+  static createSimple(x, y, widths) {
+    const width = widths[Math.floor(Math.random() * widths.length)];
+    return new Conduit(x, y, width, {
+      name: "Training Pipe",
+      fill: "#3b82f6",
+      stroke: "#93c5fd",
+    });
+  }
+
+  /**
    * @param {number} dt
    * @param {number} [conveyorSpeed=0]
    */
