@@ -2,6 +2,7 @@ import { InputHandler } from "./InputHandler.js";
 import { AssetLoader } from "./AssetLoader.js";
 import { Caliper } from "../entities/Caliper.js";
 import { Conduit } from "../entities/Conduit.js";
+import { IndustrialEnvironment } from "../environment/IndustrialEnvironment.js";
 
 export class Game {
   /**
@@ -15,6 +16,7 @@ export class Game {
 
     this.input = new InputHandler(canvas);
     this.assets = new AssetLoader();
+    this.environment = new IndustrialEnvironment(this.width, this.height);
 
     this.lastTime = 0;
     this.isRunning = false;
@@ -77,6 +79,7 @@ export class Game {
    * @param {number} dt - Delta time in seconds
    */
   update(dt) {
+    this.environment.update(dt);
     this.caliper.update(dt, this.input, this.width, this.height);
     this.conduit.update(dt);
 
@@ -95,32 +98,9 @@ export class Game {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Subtle background grid
-    this.drawGrid(ctx);
+    this.environment.render(ctx);
 
     this.conduit.render(ctx);
     this.caliper.render(ctx);
-  }
-
-  drawGrid(ctx) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-    ctx.lineWidth = 1;
-    const step = 40;
-
-    for (let x = 0; x <= this.width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
-      ctx.stroke();
-    }
-
-    for (let y = 0; y <= this.height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
-      ctx.stroke();
-    }
-    ctx.restore();
   }
 }
