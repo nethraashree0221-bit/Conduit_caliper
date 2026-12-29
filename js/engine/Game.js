@@ -34,6 +34,9 @@ export class Game {
     this.feedback = null;
     this.measureCooldown = 0;
     this.obstacleCooldown = 0;
+    this.surgeTimer = 0;
+    this.surgeActive = false;
+    this.fogOffset = 0;
 
     this.scoreEl = document.getElementById("score");
     this.accuracyEl = document.getElementById("accuracy");
@@ -64,6 +67,9 @@ export class Game {
       : [];
     this.spawnTimer = 0;
     this.obstacleCooldown = 0;
+    this.surgeTimer = 0;
+    this.surgeActive = false;
+    this.fogOffset = 0;
 
     if (this.levelNameEl) {
       this.levelNameEl.textContent = level.title;
@@ -138,6 +144,21 @@ export class Game {
       this.obstacleCooldown = Math.max(0, this.obstacleCooldown - dt);
     }
 
+    if (this.currentLevel?.hasVoltageSurges) {
+      this.surgeTimer += dt;
+      if (!this.surgeActive && this.surgeTimer >= 5.0) {
+        this.surgeActive = true;
+        this.surgeTimer = 0;
+      } else if (this.surgeActive && this.surgeTimer >= 1.2) {
+        this.surgeActive = false;
+        this.surgeTimer = 0;
+      }
+    }
+
+    if (this.currentLevel?.hasFog) {
+      this.fogOffset = (this.fogOffset + 22 * dt) % this.width;
+    }
+
     for (const obs of this.obstacles) {
       obs.x += obs.vx * dt;
       if (obs.x < 40 || obs.x + obs.width > this.width - 40) {
@@ -153,6 +174,8 @@ export class Game {
         this.obstacleCooldown = 1.0;
         this.mistakes += 1;
         this.totalAttempts += 1;
+        // Knockback collision response
+        this.caliper.y = obs.y + obs.height + 28;
         this.feedback = {
           text: "HAZARD HIT!",
           x: this.caliper.x,
@@ -223,6 +246,13 @@ export class Game {
     }
     this.drawObstacles(ctx);
     this.caliper.render(ctx);
+
+    if (this.currentLevel?.hasFog) {
+      this.drawFog(ctx);
+    }
+    if (this.surgeActive) {
+      this.drawVoltageSurge(ctx);
+    }
 
     if (this.feedback) {
       ctx.save();
@@ -365,6 +395,44 @@ export class Game {
       ctx.textAlign = "center";
       ctx.fillText("HAZARD", obs.x + obs.width / 2, obs.y + 15);
     }
+    ctx.restore();
+  }
+
+  drawFog(ctx) {
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const fx = ((this.fogOffset + i * 360) % (this.width + 260)) - 130;
+      const fy = 120 + i * 110;
+      const grad = ctx.createRadialGradient(fx, fy, 20, fx, fy, 170);
+      grad.addColorStop(0, "rgba(148, 163, 184, 0.24)");
+      grad.addColorStop(1, "rgba(148, 163, 184, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 170, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawVoltageSurge(ctx) {
+    ctx.save();
+    ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 160);
+    for (let x = 40; x <= this.width; x += 40) {
+      const jitter = (Math.random() - 0.5) * 36;
+      ctx.lineTo(x, 160 + jitter);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "700 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⚡ VOLTAGE SURGE!", this.width / 2, 64);
     ctx.restore();
   }
 }

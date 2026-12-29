@@ -34,5 +34,7 @@ export const LEVELS = [
     spawnInterval: 2.0,
     complexMeasurements: true,
     hasObstacles: true,
+    hasVoltageSurges: true,
+    hasFog: true,
   },
 ];
