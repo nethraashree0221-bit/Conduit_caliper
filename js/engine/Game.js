@@ -96,6 +96,7 @@ export class Game {
       conduit.update(dt, conveyorSpeed);
     }
     this.conduits = this.conduits.filter((c) => c.x - c.diameter / 2 <= this.width + 40);
+    this.caliper.evaluateMeasurement(this.conduits);
 
     if (this.measurementEl) {
       this.measurementEl.textContent = `${this.caliper.jawGap.toFixed(1)} mm`;

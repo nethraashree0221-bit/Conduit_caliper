@@ -18,6 +18,7 @@ export class Caliper {
     this.minJawGap = 10;
     this.maxJawGap = 200;
     this.jawSpeed = 140;
+    this.measurementStatus = "idle"; // "idle" | "close" | "matched"
   }
 
   /**
@@ -79,6 +80,27 @@ export class Caliper {
   }
 
   /**
+   * Check alignment with nearby conduits.
+   * @param {Array<{ x: number, y: number, diameter: number }>} conduits
+   */
+  evaluateMeasurement(conduits) {
+    this.measurementStatus = "idle";
+    for (const conduit of conduits) {
+      const dist = Math.hypot(this.x - conduit.x, this.y - conduit.y);
+      if (dist <= conduit.diameter / 2 + 24) {
+        const diff = Math.abs(this.jawGap - conduit.diameter);
+        if (diff <= 4) {
+          this.measurementStatus = "matched";
+          return;
+        }
+        if (diff <= 14) {
+          this.measurementStatus = "close";
+        }
+      }
+    }
+  }
+
+  /**
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
@@ -86,17 +108,70 @@ export class Caliper {
     ctx.translate(this.x, this.y);
 
     const halfGap = this.jawGap / 2;
+    const beamHalfWidth = Math.max(halfGap + 45, 130);
 
-    // Caliper main beam
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(-halfGap - 20, -10, this.jawGap + 40, 20);
+    // Main graduated scale beam
+    ctx.fillStyle = "#64748b";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-beamHalfWidth, -12, beamHalfWidth * 2, 24);
+    ctx.strokeRect(-beamHalfWidth, -12, beamHalfWidth * 2, 24);
 
-    // Left jaw
+    // Millimeter tick marks along the beam
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1;
+    for (let tx = -beamHalfWidth + 10; tx <= beamHalfWidth - 10; tx += 10) {
+      const tickLen = tx % 50 === 0 ? 10 : 5;
+      ctx.beginPath();
+      ctx.moveTo(tx, -12);
+      ctx.lineTo(tx, -12 + tickLen);
+      ctx.stroke();
+    }
+
+    const accentColor =
+      this.measurementStatus === "matched"
+        ? "#22c55e"
+        : this.measurementStatus === "close"
+        ? "#f59e0b"
+        : "#38bdf8";
+
+    // Fixed left jaw
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(-halfGap - 12, -50, 12, 60);
+    ctx.beginPath();
+    ctx.moveTo(-halfGap, 12);
+    ctx.lineTo(-halfGap, -64);
+    ctx.lineTo(-halfGap - 16, -48);
+    ctx.lineTo(-halfGap - 16, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
-    // Right jaw
-    ctx.fillRect(halfGap, -50, 12, 60);
+    // Sliding right jaw
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(halfGap, 12);
+    ctx.lineTo(halfGap, -64);
+    ctx.lineTo(halfGap + 16, -48);
+    ctx.lineTo(halfGap + 16, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Digital readout housing on the carriage
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-44, 16, 88, 24);
+    ctx.strokeRect(-44, 16, 88, 24);
+
+    // Live digital measurement text
+    ctx.fillStyle = accentColor;
+    ctx.font = "700 12px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${this.jawGap.toFixed(1)} mm`, 0, 28);
 
     ctx.restore();
   }
