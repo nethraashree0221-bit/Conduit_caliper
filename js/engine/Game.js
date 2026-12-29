@@ -24,7 +24,9 @@ export class Game {
     this.currentLevel = null;
 
     this.caliper = new Caliper(this.width / 2, this.height / 2);
-    this.conduit = new Conduit(this.width / 2, 160, 120);
+    this.conduits = [];
+    this.spawnTimer = 0;
+    this.spawnInterval = 3.2;
 
     this.scoreEl = document.getElementById("score");
     this.measurementEl = document.getElementById("measurement");
@@ -39,7 +41,8 @@ export class Game {
     this.currentLevel = level;
     this.score = 0;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
-    this.conduit = new Conduit(this.width / 2, 160, level.conduitDiameter ?? 120);
+    this.conduits = [Conduit.createRandom(160, 160), Conduit.createRandom(460, 160)];
+    this.spawnTimer = 0;
 
     if (this.levelNameEl) {
       this.levelNameEl.textContent = level.title;
@@ -81,7 +84,18 @@ export class Game {
   update(dt) {
     this.environment.update(dt);
     this.caliper.update(dt, this.input, this.width, this.height);
-    this.conduit.update(dt);
+
+    const conveyorSpeed = this.environment.conveyorSpeed;
+    this.spawnTimer += dt;
+    if (this.spawnTimer >= this.spawnInterval) {
+      this.spawnTimer = 0;
+      this.conduits.push(Conduit.createRandom(-90, 160));
+    }
+
+    for (const conduit of this.conduits) {
+      conduit.update(dt, conveyorSpeed);
+    }
+    this.conduits = this.conduits.filter((c) => c.x - c.diameter / 2 <= this.width + 40);
 
     if (this.measurementEl) {
       this.measurementEl.textContent = `${this.caliper.jawGap.toFixed(1)} mm`;
@@ -100,7 +114,9 @@ export class Game {
 
     this.environment.render(ctx);
 
-    this.conduit.render(ctx);
+    for (const conduit of this.conduits) {
+      conduit.render(ctx);
+    }
     this.caliper.render(ctx);
   }
 }
