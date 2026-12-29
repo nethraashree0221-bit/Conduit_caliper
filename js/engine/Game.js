@@ -19,19 +19,41 @@ export class Game {
     this.lastTime = 0;
     this.isRunning = false;
     this.score = 0;
+    this.currentLevel = null;
 
     this.caliper = new Caliper(this.width / 2, this.height / 2);
     this.conduit = new Conduit(this.width / 2, 160, 120);
 
     this.scoreEl = document.getElementById("score");
     this.measurementEl = document.getElementById("measurement");
+    this.levelNameEl = document.getElementById("level-name");
   }
 
-  async start() {
+  /**
+   * Start a specific level.
+   * @param {{ id: string, title: string, conduitDiameter?: number }} level
+   */
+  async startLevel(level) {
+    this.currentLevel = level;
+    this.score = 0;
+    this.caliper = new Caliper(this.width / 2, this.height / 2);
+    this.conduit = new Conduit(this.width / 2, 160, level.conduitDiameter ?? 120);
+
+    if (this.levelNameEl) {
+      this.levelNameEl.textContent = level.title;
+    }
+
     await this.assets.loadAll();
-    this.isRunning = true;
-    this.lastTime = performance.now();
-    requestAnimationFrame((t) => this.loop(t));
+    if (!this.isRunning) {
+      this.isRunning = true;
+      this.lastTime = performance.now();
+      requestAnimationFrame((t) => this.loop(t));
+    }
+  }
+
+  stop() {
+    this.isRunning = false;
+    this.ctx.clearRect(0, 0, this.width, this.height);
   }
 
   /**

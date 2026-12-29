@@ -9,9 +9,22 @@
 <body>
   <div id="game-container">
     <canvas id="game-canvas" width="960" height="540"></canvas>
-    <div id="hud">
-      <div class="hud-item">Score: <span id="score">0</span></div>
-      <div class="hud-item">Measurement: <span id="measurement">0.0 mm</span></div>
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <button id="back-to-levels" class="hud-btn" type="button">Levels</button>
+        <div class="hud-item">Level: <span id="level-name">-</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-item">Score: <span id="score">0</span></div>
+        <div class="hud-item">Measurement: <span id="measurement">0.0 mm</span></div>
+      </div>
+    </div>
+    <div id="level-select-screen">
+      <div class="level-select-header">
+        <h1>Conduit Caliper</h1>
+        <p>Select a level to begin</p>
+      </div>
+      <div id="level-cards" class="level-cards"></div>
     </div>
   </div>
   <script type="module" src="js/main.js"></script>
