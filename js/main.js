@@ -37,6 +37,21 @@ function renderLevelCards(container, onSelect) {
   }
 }
 
+const TUTORIAL_STEPS = [
+  {
+    title: "1. Positioning the Caliper",
+    text: "Use W A S D or the Arrow Keys to move the caliper across the inspection bay and align it with the blue conduit.",
+  },
+  {
+    title: "2. Adjusting Jaw Width",
+    text: "Press Q or [ to close the caliper jaws, and E or ] to open them. Watch the live Measurement readout in the top-right HUD.",
+  },
+  {
+    title: "3. Objective & Tolerances",
+    text: "Match the caliper jaw gap to the conduit's outer diameter within tolerance to complete the inspection and earn points.",
+  },
+];
+
 window.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("game-canvas");
   const mainMenuScreen = document.getElementById("main-menu-screen");
@@ -45,6 +60,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const hud = document.getElementById("hud");
 
   const playBtn = document.getElementById("btn-play");
+  const tutorialBtn = document.getElementById("btn-tutorial");
   const instructionsBtn = document.getElementById("btn-instructions");
   const settingsBtn = document.getElementById("btn-settings");
   const exitBtn = document.getElementById("btn-exit");
@@ -55,6 +71,16 @@ window.addEventListener("DOMContentLoaded", () => {
   const settingsModal = document.getElementById("settings-modal");
   const exitModal = document.getElementById("exit-modal");
 
+  const tutorialOverlay = document.getElementById("tutorial-overlay");
+  const tutorialStepBadge = document.getElementById("tutorial-step-badge");
+  const tutorialTitle = document.getElementById("tutorial-title");
+  const tutorialText = document.getElementById("tutorial-text");
+  const tutorialPrevBtn = document.getElementById("tutorial-prev");
+  const tutorialNextBtn = document.getElementById("tutorial-next");
+  const tutorialSkipBtn = document.getElementById("tutorial-skip");
+
+  let tutorialIndex = 0;
+
   if (!canvas || !mainMenuScreen || !levelSelectScreen || !levelCardsContainer || !hud) {
     console.error("Required DOM elements not found.");
     return;
@@ -62,9 +88,23 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const game = new Game(canvas);
 
+  const renderTutorialStep = () => {
+    const step = TUTORIAL_STEPS[tutorialIndex];
+    if (tutorialStepBadge) {
+      tutorialStepBadge.textContent = `Step ${tutorialIndex + 1} of ${TUTORIAL_STEPS.length}`;
+    }
+    if (tutorialTitle) tutorialTitle.textContent = step.title;
+    if (tutorialText) tutorialText.textContent = step.text;
+    if (tutorialPrevBtn) tutorialPrevBtn.disabled = tutorialIndex === 0;
+    if (tutorialNextBtn) {
+      tutorialNextBtn.textContent = tutorialIndex === TUTORIAL_STEPS.length - 1 ? "Finish" : "Next";
+    }
+  };
+
   const showMainMenu = () => {
     game.stop();
     hud.classList.add("hidden");
+    tutorialOverlay?.classList.add("hidden");
     levelSelectScreen.classList.add("hidden");
     mainMenuScreen.classList.remove("hidden");
   };
@@ -72,6 +112,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const showLevelSelect = () => {
     game.stop();
     hud.classList.add("hidden");
+    tutorialOverlay?.classList.add("hidden");
     mainMenuScreen.classList.add("hidden");
     levelSelectScreen.classList.remove("hidden");
   };
@@ -79,18 +120,50 @@ window.addEventListener("DOMContentLoaded", () => {
   const startSelectedLevel = (level) => {
     mainMenuScreen.classList.add("hidden");
     levelSelectScreen.classList.add("hidden");
+    tutorialOverlay?.classList.add("hidden");
     hud.classList.remove("hidden");
     game.startLevel(level);
+  };
+
+  const startTutorial = () => {
+    tutorialIndex = 0;
+    renderTutorialStep();
+    mainMenuScreen.classList.add("hidden");
+    levelSelectScreen.classList.add("hidden");
+    hud.classList.remove("hidden");
+    tutorialOverlay?.classList.remove("hidden");
+    game.startLevel(LEVELS[0]);
   };
 
   renderLevelCards(levelCardsContainer, startSelectedLevel);
 
   playBtn?.addEventListener("click", showLevelSelect);
+  tutorialBtn?.addEventListener("click", startTutorial);
   instructionsBtn?.addEventListener("click", () => instructionsModal?.classList.remove("hidden"));
   settingsBtn?.addEventListener("click", () => settingsModal?.classList.remove("hidden"));
   exitBtn?.addEventListener("click", () => {
     window.close();
     exitModal?.classList.remove("hidden");
+  });
+
+  tutorialPrevBtn?.addEventListener("click", () => {
+    if (tutorialIndex > 0) {
+      tutorialIndex -= 1;
+      renderTutorialStep();
+    }
+  });
+
+  tutorialNextBtn?.addEventListener("click", () => {
+    if (tutorialIndex < TUTORIAL_STEPS.length - 1) {
+      tutorialIndex += 1;
+      renderTutorialStep();
+    } else {
+      tutorialOverlay?.classList.add("hidden");
+    }
+  });
+
+  tutorialSkipBtn?.addEventListener("click", () => {
+    tutorialOverlay?.classList.add("hidden");
   });
 
   backToLevelsBtn?.addEventListener("click", showLevelSelect);

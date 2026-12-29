@@ -576,3 +576,69 @@ body {
   border: 1px solid #334155;
   cursor: pointer;
 }
+
+/* Interactive Tutorial Overlay */
+#tutorial-overlay {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  width: 520px;
+  max-width: 92%;
+  pointer-events: none;
+}
+
+.tutorial-card {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid #38bdf8;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutorial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tutorial-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #f59e0b;
+}
+
+.tutorial-card h3 {
+  font-size: 17px;
+  color: #f8fafc;
+}
+
+.tutorial-card p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.tutorial-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.primary-btn {
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.primary-btn:hover {
+  background: #0369a1;
+}

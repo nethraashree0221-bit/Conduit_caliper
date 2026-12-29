@@ -38,16 +38,20 @@
             <span class="btn-index">01</span>
             <span class="btn-label">Play</span>
           </button>
-          <button id="btn-instructions" class="menu-btn" type="button">
+          <button id="btn-tutorial" class="menu-btn" type="button">
             <span class="btn-index">02</span>
+            <span class="btn-label">Tutorial</span>
+          </button>
+          <button id="btn-instructions" class="menu-btn" type="button">
+            <span class="btn-index">03</span>
             <span class="btn-label">Instructions</span>
           </button>
           <button id="btn-settings" class="menu-btn" type="button">
-            <span class="btn-index">03</span>
+            <span class="btn-index">04</span>
             <span class="btn-label">Settings</span>
           </button>
           <button id="btn-exit" class="menu-btn danger" type="button">
-            <span class="btn-index">04</span>
+            <span class="btn-index">05</span>
             <span class="btn-label">Exit</span>
           </button>
         </nav>
@@ -114,6 +118,22 @@
       <div class="hud-right">
         <div class="hud-item">Score: <span id="score">0</span></div>
         <div class="hud-item">Measurement: <span id="measurement">0.0 mm</span></div>
+      </div>
+    </div>
+
+    <!-- Interactive Tutorial Overlay -->
+    <div id="tutorial-overlay" class="hidden" role="dialog" aria-modal="false" aria-labelledby="tutorial-title">
+      <div class="tutorial-card">
+        <div class="tutorial-header">
+          <span id="tutorial-step-badge" class="tutorial-badge">Step 1 of 3</span>
+          <button id="tutorial-skip" class="modal-close" type="button" title="Close Tutorial">&times;</button>
+        </div>
+        <h3 id="tutorial-title">Positioning the Caliper</h3>
+        <p id="tutorial-text">Use W A S D or Arrow Keys to move the caliper across the inspection bay.</p>
+        <div class="tutorial-actions">
+          <button id="tutorial-prev" class="hud-btn" type="button">Back</button>
+          <button id="tutorial-next" class="hud-btn primary-btn" type="button">Next</button>
+        </div>
       </div>
     </div>
     <div id="level-select-screen" class="hidden">
