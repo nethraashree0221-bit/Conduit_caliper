@@ -9,6 +9,103 @@
 <body>
   <div id="game-container">
     <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu-screen">
+      <div class="industrial-bg">
+        <div class="grid-layer"></div>
+        <div class="scan-line"></div>
+        <div class="ambient-glow glow-cyan"></div>
+        <div class="ambient-glow glow-amber"></div>
+        <svg class="schematic-art" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="140" class="schematic-ring" />
+          <circle cx="200" cy="200" r="105" class="schematic-ring dashed" />
+          <circle cx="200" cy="200" r="52" class="schematic-conduit" />
+          <line x1="40" y1="200" x2="360" y2="200" class="schematic-axis" />
+          <line x1="200" y1="40" x2="200" y2="360" class="schematic-axis" />
+        </svg>
+      </div>
+
+      <div class="menu-content">
+        <div class="title-block">
+          <span class="system-tag">SYS // PRECISION METROLOGY UNIT</span>
+          <h1 class="game-title">CONDUIT<span>CALIPER</span></h1>
+          <p class="subtitle">2D Industrial Inspection &amp; Tolerance Simulation</p>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Main Menu">
+          <button id="btn-play" class="menu-btn primary" type="button">
+            <span class="btn-index">01</span>
+            <span class="btn-label">Play</span>
+          </button>
+          <button id="btn-instructions" class="menu-btn" type="button">
+            <span class="btn-index">02</span>
+            <span class="btn-label">Instructions</span>
+          </button>
+          <button id="btn-settings" class="menu-btn" type="button">
+            <span class="btn-index">03</span>
+            <span class="btn-label">Settings</span>
+          </button>
+          <button id="btn-exit" class="menu-btn danger" type="button">
+            <span class="btn-index">04</span>
+            <span class="btn-label">Exit</span>
+          </button>
+        </nav>
+      </div>
+      <div class="hazard-bar"></div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructions-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="instructions-title">Operator Instructions</h2>
+          <button class="modal-close" data-close-modal="instructions-modal" type="button">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Align the digital caliper jaws with target conduits and match their exact outer diameter.</p>
+          <ul class="controls-list">
+            <li><strong>W A S D / Arrow Keys</strong> — Move caliper across the inspection bay</li>
+            <li><strong>Q / [</strong> — Close caliper jaws</li>
+            <li><strong>E / ]</strong> — Open caliper jaws</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="settings-title">System Settings</h2>
+          <button class="modal-close" data-close-modal="settings-modal" type="button">&times;</button>
+        </div>
+        <div class="modal-body settings-list">
+          <label class="setting-row">
+            <span>Audio Feedback</span>
+            <input type="checkbox" id="setting-audio" checked />
+          </label>
+          <label class="setting-row">
+            <span>Inspection Grid Overlay</span>
+            <input type="checkbox" id="setting-grid" checked />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exit / Standby Overlay -->
+    <div id="exit-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="exit-title">Session Standby</h2>
+          <button class="modal-close" data-close-modal="exit-modal" type="button">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Inspection terminal is in standby mode. You may close this browser tab or return to the main menu.</p>
+        </div>
+      </div>
+    </div>
+
     <div id="hud" class="hidden">
       <div class="hud-left">
         <button id="back-to-levels" class="hud-btn" type="button">Levels</button>
@@ -19,7 +116,10 @@
         <div class="hud-item">Measurement: <span id="measurement">0.0 mm</span></div>
       </div>
     </div>
-    <div id="level-select-screen">
+    <div id="level-select-screen" class="hidden">
+      <div class="level-select-top-bar">
+        <button id="back-to-menu" class="hud-btn" type="button">&larr; Main Menu</button>
+      </div>
       <div class="level-select-header">
         <h1>Conduit Caliper</h1>
         <p>Select a level to begin</p>

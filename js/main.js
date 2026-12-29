@@ -39,25 +39,45 @@ function renderLevelCards(container, onSelect) {
 
 window.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("game-canvas");
+  const mainMenuScreen = document.getElementById("main-menu-screen");
   const levelSelectScreen = document.getElementById("level-select-screen");
   const levelCardsContainer = document.getElementById("level-cards");
   const hud = document.getElementById("hud");
-  const backToLevelsBtn = document.getElementById("back-to-levels");
 
-  if (!canvas || !levelSelectScreen || !levelCardsContainer || !hud) {
+  const playBtn = document.getElementById("btn-play");
+  const instructionsBtn = document.getElementById("btn-instructions");
+  const settingsBtn = document.getElementById("btn-settings");
+  const exitBtn = document.getElementById("btn-exit");
+  const backToLevelsBtn = document.getElementById("back-to-levels");
+  const backToMenuBtn = document.getElementById("back-to-menu");
+
+  const instructionsModal = document.getElementById("instructions-modal");
+  const settingsModal = document.getElementById("settings-modal");
+  const exitModal = document.getElementById("exit-modal");
+
+  if (!canvas || !mainMenuScreen || !levelSelectScreen || !levelCardsContainer || !hud) {
     console.error("Required DOM elements not found.");
     return;
   }
 
   const game = new Game(canvas);
 
+  const showMainMenu = () => {
+    game.stop();
+    hud.classList.add("hidden");
+    levelSelectScreen.classList.add("hidden");
+    mainMenuScreen.classList.remove("hidden");
+  };
+
   const showLevelSelect = () => {
     game.stop();
     hud.classList.add("hidden");
+    mainMenuScreen.classList.add("hidden");
     levelSelectScreen.classList.remove("hidden");
   };
 
   const startSelectedLevel = (level) => {
+    mainMenuScreen.classList.add("hidden");
     levelSelectScreen.classList.add("hidden");
     hud.classList.remove("hidden");
     game.startLevel(level);
@@ -65,7 +85,23 @@ window.addEventListener("DOMContentLoaded", () => {
 
   renderLevelCards(levelCardsContainer, startSelectedLevel);
 
-  if (backToLevelsBtn) {
-    backToLevelsBtn.addEventListener("click", showLevelSelect);
-  }
+  playBtn?.addEventListener("click", showLevelSelect);
+  instructionsBtn?.addEventListener("click", () => instructionsModal?.classList.remove("hidden"));
+  settingsBtn?.addEventListener("click", () => settingsModal?.classList.remove("hidden"));
+  exitBtn?.addEventListener("click", () => {
+    window.close();
+    exitModal?.classList.remove("hidden");
+  });
+
+  backToLevelsBtn?.addEventListener("click", showLevelSelect);
+  backToMenuBtn?.addEventListener("click", showMainMenu);
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-close-modal");
+      if (targetId) {
+        document.getElementById(targetId)?.classList.add("hidden");
+      }
+    });
+  });
 });
