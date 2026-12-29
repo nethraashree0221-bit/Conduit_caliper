@@ -112,6 +112,16 @@ export class Game {
       this.measureCooldown = 0.3;
     }
 
+    if (this.measureCooldown === 0) {
+      if (this.input.isKeyDown("Digit1") || this.input.isKeyDown("KeyZ")) {
+        this.sortPart("pass");
+        this.measureCooldown = 0.3;
+      } else if (this.input.isKeyDown("Digit2") || this.input.isKeyDown("KeyX")) {
+        this.sortPart("fail");
+        this.measureCooldown = 0.3;
+      }
+    }
+
     if (this.feedback) {
       this.feedback.timer -= dt;
       this.feedback.y -= 24 * dt;
@@ -136,6 +146,8 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.environment.render(ctx);
+
+    this.drawSortingBins(ctx);
 
     for (const conduit of this.conduits) {
       conduit.render(ctx);
@@ -185,5 +197,80 @@ export class Game {
         return;
       }
     }
+  }
+
+  /**
+   * Sort the nearest conduit into "pass" (Accept) or "fail" (Reject) bin.
+   * @param {"pass" | "fail"} targetBin
+   */
+  sortPart(targetBin) {
+    for (let i = 0; i < this.conduits.length; i++) {
+      const conduit = this.conduits[i];
+      const dist = Math.hypot(this.caliper.x - conduit.x, this.caliper.y - conduit.y);
+      if (dist <= conduit.diameter / 2 + 36) {
+        if (!conduit.measured) {
+          this.feedback = {
+            text: "MEASURE PART FIRST (SPACE)",
+            x: conduit.x,
+            y: conduit.y - conduit.diameter / 2 - 24,
+            color: "#f59e0b",
+            timer: 1.1,
+          };
+          return;
+        }
+
+        const isCorrect = conduit.inspectionResult === targetBin;
+        if (isCorrect) {
+          this.score += 50;
+          this.feedback = {
+            text: "SORTED CORRECTLY +50",
+            x: conduit.x,
+            y: conduit.y - conduit.diameter / 2 - 24,
+            color: "#22c55e",
+            timer: 1.1,
+          };
+        } else {
+          this.feedback = {
+            text: "WRONG BIN!",
+            x: conduit.x,
+            y: conduit.y - conduit.diameter / 2 - 24,
+            color: "#ef4444",
+            timer: 1.1,
+          };
+        }
+
+        this.conduits.splice(i, 1);
+        return;
+      }
+    }
+  }
+
+  drawSortingBins(ctx) {
+    ctx.save();
+    const binY = this.height - 64;
+    const binW = 190;
+    const binH = 44;
+
+    // Accept Bin
+    ctx.fillStyle = "rgba(34, 197, 94, 0.14)";
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(24, binY, binW, binH);
+    ctx.strokeRect(24, binY, binW, binH);
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("[1 / Z] ACCEPT BIN", 24 + binW / 2, binY + 26);
+
+    // Reject Bin
+    const rejectX = this.width - 24 - binW;
+    ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
+    ctx.strokeStyle = "#ef4444";
+    ctx.fillRect(rejectX, binY, binW, binH);
+    ctx.strokeRect(rejectX, binY, binW, binH);
+    ctx.fillStyle = "#f87171";
+    ctx.fillText("[2 / X] REJECT BIN", rejectX + binW / 2, binY + 26);
+
+    ctx.restore();
   }
 }
