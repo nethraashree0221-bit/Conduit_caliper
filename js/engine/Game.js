@@ -3,6 +3,8 @@ import { AssetLoader } from "./AssetLoader.js";
 import { Caliper } from "../entities/Caliper.js";
 import { Conduit } from "../entities/Conduit.js";
 import { IndustrialEnvironment } from "../environment/IndustrialEnvironment.js";
+import { LEVELS } from "../levels/levels.js";
+import { loadProgress, saveProgress } from "../utils/storage.js";
 
 export class Game {
   /**
@@ -21,9 +23,11 @@ export class Game {
     this.lastTime = 0;
     this.isRunning = false;
     this.score = 0;
+    this.health = 100;
     this.totalAttempts = 0;
     this.correctAttempts = 0;
     this.mistakes = 0;
+    this.levelCompleted = false;
     this.currentLevel = null;
 
     this.caliper = new Caliper(this.width / 2, this.height / 2);
@@ -39,6 +43,7 @@ export class Game {
     this.fogOffset = 0;
 
     this.scoreEl = document.getElementById("score");
+    this.healthEl = document.getElementById("health");
     this.accuracyEl = document.getElementById("accuracy");
     this.mistakesEl = document.getElementById("mistakes");
     this.measurementEl = document.getElementById("measurement");
@@ -52,9 +57,11 @@ export class Game {
   async startLevel(level) {
     this.currentLevel = level;
     this.score = 0;
+    this.health = 100;
     this.totalAttempts = 0;
     this.correctAttempts = 0;
     this.mistakes = 0;
+    this.levelCompleted = false;
     this.environment.conveyorSpeed = level.conveyorSpeed ?? 75;
     this.spawnInterval = level.spawnInterval ?? 3.2;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
@@ -174,6 +181,7 @@ export class Game {
         this.obstacleCooldown = 1.0;
         this.mistakes += 1;
         this.totalAttempts += 1;
+        this.applyDamage(25);
         // Knockback collision response
         this.caliper.y = obs.y + obs.height + 28;
         this.feedback = {
@@ -217,6 +225,9 @@ export class Game {
     }
     if (this.scoreEl) {
       this.scoreEl.textContent = String(this.score);
+    }
+    if (this.healthEl) {
+      this.healthEl.textContent = `${this.health}%`;
     }
     if (this.accuracyEl) {
       const accuracy =
@@ -279,6 +290,7 @@ export class Game {
           const bonus = Math.round((tolerance - diff) * 10);
           const points = 100 + Math.max(0, bonus);
           this.score += points;
+          this.checkLevelProgression();
           this.feedback = {
             text: `PASS +${points} (±${diff.toFixed(1)} mm)`,
             x: conduit.x,
@@ -289,6 +301,7 @@ export class Game {
         } else {
           conduit.inspectionResult = "fail";
           this.mistakes += 1;
+          this.applyDamage(20);
           this.feedback = {
             text: `OUT OF TOLERANCE (±${diff.toFixed(1)} mm)`,
             x: conduit.x,
@@ -327,6 +340,7 @@ export class Game {
         if (isCorrect) {
           this.correctAttempts += 1;
           this.score += 50;
+          this.checkLevelProgression();
           this.feedback = {
             text: "SORTED CORRECTLY +50",
             x: conduit.x,
@@ -336,6 +350,7 @@ export class Game {
           };
         } else {
           this.mistakes += 1;
+          this.applyDamage(20);
           this.feedback = {
             text: "WRONG BIN!",
             x: conduit.x,
@@ -434,5 +449,49 @@ export class Game {
     ctx.textAlign = "center";
     ctx.fillText("⚡ VOLTAGE SURGE!", this.width / 2, 64);
     ctx.restore();
+  }
+
+  applyDamage(amount) {
+    this.health = Math.max(0, this.health - amount);
+    if (this.health === 0) {
+      this.isRunning = false;
+      this.feedback = {
+        text: "SYSTEM FAILURE! CLICK LEVELS TO RETRY",
+        x: this.width / 2,
+        y: this.height / 2,
+        color: "#ef4444",
+        timer: 3.0,
+      };
+      this.render();
+    }
+  }
+
+  checkLevelProgression() {
+    if (!this.currentLevel) return;
+    const progress = loadProgress();
+    const prevBest = progress.bestScores[this.currentLevel.id] ?? 0;
+    if (this.score > prevBest) {
+      progress.bestScores[this.currentLevel.id] = this.score;
+    }
+
+    if (!this.levelCompleted && this.score >= 300) {
+      this.levelCompleted = true;
+      const idx = LEVELS.findIndex((l) => l.id === this.currentLevel.id);
+      if (idx !== -1 && idx + 1 < LEVELS.length) {
+        const nextId = LEVELS[idx + 1].id;
+        if (!progress.unlockedIds.includes(nextId)) {
+          progress.unlockedIds.push(nextId);
+        }
+      }
+      this.feedback = {
+        text: "LEVEL COMPLETE! PROGRESS SAVED",
+        x: this.width / 2,
+        y: 80,
+        color: "#22c55e",
+        timer: 2.0,
+      };
+    }
+
+    saveProgress(progress);
   }
 }

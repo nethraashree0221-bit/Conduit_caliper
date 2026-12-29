@@ -1,5 +1,6 @@
 import { Game } from "./engine/Game.js";
 import { LEVELS } from "./levels/levels.js";
+import { loadProgress } from "./utils/storage.js";
 
 /**
  * Render the level selection cards.
@@ -8,16 +9,20 @@ import { LEVELS } from "./levels/levels.js";
  */
 function renderLevelCards(container, onSelect) {
   container.innerHTML = "";
+  const progress = loadProgress();
 
   for (const level of LEVELS) {
+    const isUnlocked = level.unlocked || progress.unlockedIds.includes(level.id);
+    const bestScore = progress.bestScores[level.id] ?? 0;
+
     const card = document.createElement("div");
-    card.className = `level-card ${level.unlocked ? "unlocked" : "locked"}`;
+    card.className = `level-card ${isUnlocked ? "unlocked" : "locked"}`;
     card.setAttribute("role", "button");
-    card.setAttribute("aria-disabled", String(!level.unlocked));
+    card.setAttribute("aria-disabled", String(!isUnlocked));
 
     const difficultyClass = `difficulty-${level.difficulty.toLowerCase()}`;
-    const statusText = level.unlocked ? "Unlocked" : "Locked";
-    const actionText = level.unlocked ? "Play Level" : "Locked";
+    const statusText = isUnlocked ? "Unlocked" : "Locked";
+    const actionText = isUnlocked ? "Play Level" : "Locked";
 
     card.innerHTML = `
       <div class="level-card-top">
@@ -26,10 +31,11 @@ function renderLevelCards(container, onSelect) {
       </div>
       <h2>${level.title}</h2>
       <p>${level.description}</p>
+      <div class="status-badge">Best Score: ${bestScore}</div>
       <div class="level-action">${actionText}</div>
     `;
 
-    if (level.unlocked) {
+    if (isUnlocked) {
       card.addEventListener("click", () => onSelect(level));
     }
 
@@ -111,6 +117,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const showLevelSelect = () => {
     game.stop();
+    renderLevelCards(levelCardsContainer, startSelectedLevel);
     hud.classList.add("hidden");
     tutorialOverlay?.classList.add("hidden");
     mainMenuScreen.classList.add("hidden");
