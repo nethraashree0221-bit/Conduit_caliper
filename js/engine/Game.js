@@ -5,6 +5,7 @@ import { Conduit } from "../entities/Conduit.js";
 import { IndustrialEnvironment } from "../environment/IndustrialEnvironment.js";
 import { LEVELS } from "../levels/levels.js";
 import { loadProgress, saveProgress } from "../utils/storage.js";
+import { SoundManager } from "./SoundManager.js";
 
 export class Game {
   /**
@@ -18,7 +19,9 @@ export class Game {
 
     this.input = new InputHandler(canvas);
     this.assets = new AssetLoader();
+    this.sound = new SoundManager();
     this.environment = new IndustrialEnvironment(this.width, this.height);
+    this.particles = [];
 
     this.lastTime = 0;
     this.isRunning = false;
@@ -83,6 +86,7 @@ export class Game {
     }
 
     await this.assets.loadAll();
+    this.sound.startMusic();
     if (!this.isRunning) {
       this.isRunning = true;
       this.lastTime = performance.now();
@@ -92,6 +96,7 @@ export class Game {
 
   stop() {
     this.isRunning = false;
+    this.sound.stopMusic();
     this.ctx.clearRect(0, 0, this.width, this.height);
   }
 
@@ -181,6 +186,8 @@ export class Game {
         this.obstacleCooldown = 1.0;
         this.mistakes += 1;
         this.totalAttempts += 1;
+        this.sound.playHazard();
+        this.spawnParticles(this.caliper.x, this.caliper.y, "#ef4444");
         this.applyDamage(25);
         // Knockback collision response
         this.caliper.y = obs.y + obs.height + 28;
@@ -220,6 +227,13 @@ export class Game {
       }
     }
 
+    for (const p of this.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+    }
+    this.particles = this.particles.filter((p) => p.life > 0);
+
     if (this.measurementEl) {
       this.measurementEl.textContent = `${this.caliper.jawGap.toFixed(1)} mm`;
     }
@@ -257,6 +271,7 @@ export class Game {
     }
     this.drawObstacles(ctx);
     this.caliper.render(ctx);
+    this.drawParticles(ctx);
 
     if (this.currentLevel?.hasFog) {
       this.drawFog(ctx);
@@ -290,6 +305,8 @@ export class Game {
           const bonus = Math.round((tolerance - diff) * 10);
           const points = 100 + Math.max(0, bonus);
           this.score += points;
+          this.sound.playPass();
+          this.spawnParticles(conduit.x, conduit.y, "#22c55e");
           this.checkLevelProgression();
           this.feedback = {
             text: `PASS +${points} (±${diff.toFixed(1)} mm)`,
@@ -301,6 +318,8 @@ export class Game {
         } else {
           conduit.inspectionResult = "fail";
           this.mistakes += 1;
+          this.sound.playFail();
+          this.spawnParticles(conduit.x, conduit.y, "#ef4444");
           this.applyDamage(20);
           this.feedback = {
             text: `OUT OF TOLERANCE (±${diff.toFixed(1)} mm)`,
@@ -340,6 +359,8 @@ export class Game {
         if (isCorrect) {
           this.correctAttempts += 1;
           this.score += 50;
+          this.sound.playSort();
+          this.spawnParticles(conduit.x, conduit.y, "#38bdf8");
           this.checkLevelProgression();
           this.feedback = {
             text: "SORTED CORRECTLY +50",
@@ -350,6 +371,7 @@ export class Game {
           };
         } else {
           this.mistakes += 1;
+          this.sound.playFail();
           this.applyDamage(20);
           this.feedback = {
             text: "WRONG BIN!",
@@ -483,6 +505,7 @@ export class Game {
           progress.unlockedIds.push(nextId);
         }
       }
+      this.sound.playLevelComplete();
       this.feedback = {
         text: "LEVEL COMPLETE! PROGRESS SAVED",
         x: this.width / 2,
@@ -493,5 +516,32 @@ export class Game {
     }
 
     saveProgress(progress);
+  }
+
+  spawnParticles(x, y, color) {
+    for (let i = 0; i < 12; i++) {
+      const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+      const speed = 60 + Math.random() * 90;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.45 + Math.random() * 0.25,
+        color,
+      });
+    }
+  }
+
+  drawParticles(ctx) {
+    ctx.save();
+    for (const p of this.particles) {
+      ctx.globalAlpha = Math.max(0, p.life * 1.5);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }

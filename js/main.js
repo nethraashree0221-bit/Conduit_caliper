@@ -76,6 +76,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const instructionsModal = document.getElementById("instructions-modal");
   const settingsModal = document.getElementById("settings-modal");
   const exitModal = document.getElementById("exit-modal");
+  const settingAudio = document.getElementById("setting-audio");
 
   const tutorialOverlay = document.getElementById("tutorial-overlay");
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
@@ -148,6 +149,9 @@ window.addEventListener("DOMContentLoaded", () => {
   tutorialBtn?.addEventListener("click", startTutorial);
   instructionsBtn?.addEventListener("click", () => instructionsModal?.classList.remove("hidden"));
   settingsBtn?.addEventListener("click", () => settingsModal?.classList.remove("hidden"));
+  settingAudio?.addEventListener("change", () => {
+    game.sound.setEnabled(settingAudio.checked);
+  });
   exitBtn?.addEventListener("click", () => {
     window.close();
     exitModal?.classList.remove("hidden");
