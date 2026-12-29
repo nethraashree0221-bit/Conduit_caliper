@@ -173,6 +173,9 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   const startSelectedLevel = (level) => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     activeLevel = level;
     endScreen?.classList.add("hidden");
     mainMenuScreen.classList.add("hidden");
