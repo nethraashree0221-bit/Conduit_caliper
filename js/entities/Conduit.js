@@ -19,6 +19,8 @@ export class Conduit {
     this.partName = style.name ?? "Standard Pipe";
     this.fill = style.fill ?? "#3b82f6";
     this.stroke = style.stroke ?? "#93c5fd";
+    this.measured = false;
+    this.inspectionResult = null; // "pass" | "fail" | null
   }
 
   /**
@@ -72,6 +74,16 @@ export class Conduit {
     ctx.font = "600 11px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${this.partName} (${this.diameter} mm)`, this.x, this.y + radius + 16);
+
+    if (this.inspectionResult) {
+      ctx.fillStyle = this.inspectionResult === "pass" ? "#22c55e" : "#ef4444";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.fillText(
+        this.inspectionResult === "pass" ? "PASS" : "FAIL",
+        this.x,
+        this.y - radius - 10
+      );
+    }
 
     ctx.restore();
   }

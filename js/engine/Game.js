@@ -27,6 +27,8 @@ export class Game {
     this.conduits = [];
     this.spawnTimer = 0;
     this.spawnInterval = 3.2;
+    this.feedback = null;
+    this.measureCooldown = 0;
 
     this.scoreEl = document.getElementById("score");
     this.measurementEl = document.getElementById("measurement");
@@ -98,6 +100,26 @@ export class Game {
     this.conduits = this.conduits.filter((c) => c.x - c.diameter / 2 <= this.width + 40);
     this.caliper.evaluateMeasurement(this.conduits);
 
+    if (this.measureCooldown > 0) {
+      this.measureCooldown = Math.max(0, this.measureCooldown - dt);
+    }
+
+    if (
+      this.measureCooldown === 0 &&
+      (this.input.isKeyDown("Space") || this.input.isKeyDown("Enter"))
+    ) {
+      this.confirmMeasurement();
+      this.measureCooldown = 0.3;
+    }
+
+    if (this.feedback) {
+      this.feedback.timer -= dt;
+      this.feedback.y -= 24 * dt;
+      if (this.feedback.timer <= 0) {
+        this.feedback = null;
+      }
+    }
+
     if (this.measurementEl) {
       this.measurementEl.textContent = `${this.caliper.jawGap.toFixed(1)} mm`;
     }
@@ -119,5 +141,49 @@ export class Game {
       conduit.render(ctx);
     }
     this.caliper.render(ctx);
+
+    if (this.feedback) {
+      ctx.save();
+      ctx.fillStyle = this.feedback.color;
+      ctx.font = "700 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(this.feedback.text, this.feedback.x, this.feedback.y);
+      ctx.restore();
+    }
+  }
+
+  confirmMeasurement() {
+    const tolerance = this.currentLevel?.tolerance ?? 5.0;
+    for (const conduit of this.conduits) {
+      if (conduit.measured) continue;
+      const dist = Math.hypot(this.caliper.x - conduit.x, this.caliper.y - conduit.y);
+      if (dist <= conduit.diameter / 2 + 28) {
+        conduit.measured = true;
+        const diff = Math.abs(this.caliper.jawGap - conduit.diameter);
+        if (diff <= tolerance) {
+          conduit.inspectionResult = "pass";
+          const bonus = Math.round((tolerance - diff) * 10);
+          const points = 100 + Math.max(0, bonus);
+          this.score += points;
+          this.feedback = {
+            text: `PASS +${points} (±${diff.toFixed(1)} mm)`,
+            x: conduit.x,
+            y: conduit.y - conduit.diameter / 2 - 24,
+            color: "#22c55e",
+            timer: 1.2,
+          };
+        } else {
+          conduit.inspectionResult = "fail";
+          this.feedback = {
+            text: `OUT OF TOLERANCE (±${diff.toFixed(1)} mm)`,
+            x: conduit.x,
+            y: conduit.y - conduit.diameter / 2 - 24,
+            color: "#ef4444",
+            timer: 1.2,
+          };
+        }
+        return;
+      }
+    }
   }
 }

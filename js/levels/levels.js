@@ -6,6 +6,7 @@ export const LEVELS = [
     difficulty: "Easy",
     unlocked: true,
     conduitDiameter: 120,
+    tolerance: 6.0,
   },
   {
     id: "precision-challenges",
@@ -14,6 +15,7 @@ export const LEVELS = [
     difficulty: "Medium",
     unlocked: false,
     conduitDiameter: 85,
+    tolerance: 4.0,
   },
   {
     id: "high-pressure-challenge",
@@ -22,5 +24,6 @@ export const LEVELS = [
     difficulty: "Hard",
     unlocked: false,
     conduitDiameter: 60,
+    tolerance: 2.5,
   },
 ];
