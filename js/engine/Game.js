@@ -21,6 +21,9 @@ export class Game {
     this.lastTime = 0;
     this.isRunning = false;
     this.score = 0;
+    this.totalAttempts = 0;
+    this.correctAttempts = 0;
+    this.mistakes = 0;
     this.currentLevel = null;
 
     this.caliper = new Caliper(this.width / 2, this.height / 2);
@@ -31,6 +34,8 @@ export class Game {
     this.measureCooldown = 0;
 
     this.scoreEl = document.getElementById("score");
+    this.accuracyEl = document.getElementById("accuracy");
+    this.mistakesEl = document.getElementById("mistakes");
     this.measurementEl = document.getElementById("measurement");
     this.levelNameEl = document.getElementById("level-name");
   }
@@ -42,6 +47,9 @@ export class Game {
   async startLevel(level) {
     this.currentLevel = level;
     this.score = 0;
+    this.totalAttempts = 0;
+    this.correctAttempts = 0;
+    this.mistakes = 0;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
     this.conduits = [Conduit.createRandom(160, 160), Conduit.createRandom(460, 160)];
     this.spawnTimer = 0;
@@ -136,6 +144,16 @@ export class Game {
     if (this.scoreEl) {
       this.scoreEl.textContent = String(this.score);
     }
+    if (this.accuracyEl) {
+      const accuracy =
+        this.totalAttempts === 0
+          ? 100
+          : Math.round((this.correctAttempts / this.totalAttempts) * 100);
+      this.accuracyEl.textContent = `${accuracy}%`;
+    }
+    if (this.mistakesEl) {
+      this.mistakesEl.textContent = String(this.mistakes);
+    }
   }
 
   /**
@@ -171,9 +189,11 @@ export class Game {
       const dist = Math.hypot(this.caliper.x - conduit.x, this.caliper.y - conduit.y);
       if (dist <= conduit.diameter / 2 + 28) {
         conduit.measured = true;
+        this.totalAttempts += 1;
         const diff = Math.abs(this.caliper.jawGap - conduit.diameter);
         if (diff <= tolerance) {
           conduit.inspectionResult = "pass";
+          this.correctAttempts += 1;
           const bonus = Math.round((tolerance - diff) * 10);
           const points = 100 + Math.max(0, bonus);
           this.score += points;
@@ -186,6 +206,7 @@ export class Game {
           };
         } else {
           conduit.inspectionResult = "fail";
+          this.mistakes += 1;
           this.feedback = {
             text: `OUT OF TOLERANCE (±${diff.toFixed(1)} mm)`,
             x: conduit.x,
@@ -219,8 +240,10 @@ export class Game {
           return;
         }
 
+        this.totalAttempts += 1;
         const isCorrect = conduit.inspectionResult === targetBin;
         if (isCorrect) {
+          this.correctAttempts += 1;
           this.score += 50;
           this.feedback = {
             text: "SORTED CORRECTLY +50",
@@ -230,6 +253,7 @@ export class Game {
             timer: 1.1,
           };
         } else {
+          this.mistakes += 1;
           this.feedback = {
             text: "WRONG BIN!",
             x: conduit.x,
