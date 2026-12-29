@@ -32,5 +32,7 @@ export const LEVELS = [
     tolerance: 1.8,
     conveyorSpeed: 125,
     spawnInterval: 2.0,
+    complexMeasurements: true,
+    hasObstacles: true,
   },
 ];

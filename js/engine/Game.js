@@ -28,10 +28,12 @@ export class Game {
 
     this.caliper = new Caliper(this.width / 2, this.height / 2);
     this.conduits = [];
+    this.obstacles = [];
     this.spawnTimer = 0;
     this.spawnInterval = 3.2;
     this.feedback = null;
     this.measureCooldown = 0;
+    this.obstacleCooldown = 0;
 
     this.scoreEl = document.getElementById("score");
     this.accuracyEl = document.getElementById("accuracy");
@@ -54,7 +56,14 @@ export class Game {
     this.spawnInterval = level.spawnInterval ?? 3.2;
     this.caliper = new Caliper(this.width / 2, this.height / 2);
     this.conduits = [this.spawnConduit(160), this.spawnConduit(460)];
+    this.obstacles = level.hasObstacles
+      ? [
+          { x: 280, y: 270, width: 70, height: 22, vx: 130 },
+          { x: 620, y: 340, width: 80, height: 22, vx: -150 },
+        ]
+      : [];
     this.spawnTimer = 0;
+    this.obstacleCooldown = 0;
 
     if (this.levelNameEl) {
       this.levelNameEl.textContent = level.title;
@@ -82,7 +91,7 @@ export class Game {
     if (this.currentLevel?.simpleWidths?.length) {
       return Conduit.createSimple(x, 160, this.currentLevel.simpleWidths);
     }
-    return Conduit.createRandom(x, 160);
+    return Conduit.createRandom(x, 160, Boolean(this.currentLevel?.complexMeasurements));
   }
 
   /**
@@ -124,6 +133,34 @@ export class Game {
 
     if (this.measureCooldown > 0) {
       this.measureCooldown = Math.max(0, this.measureCooldown - dt);
+    }
+    if (this.obstacleCooldown > 0) {
+      this.obstacleCooldown = Math.max(0, this.obstacleCooldown - dt);
+    }
+
+    for (const obs of this.obstacles) {
+      obs.x += obs.vx * dt;
+      if (obs.x < 40 || obs.x + obs.width > this.width - 40) {
+        obs.vx *= -1;
+      }
+      if (
+        this.obstacleCooldown === 0 &&
+        this.caliper.x > obs.x - 16 &&
+        this.caliper.x < obs.x + obs.width + 16 &&
+        this.caliper.y > obs.y - 16 &&
+        this.caliper.y < obs.y + obs.height + 16
+      ) {
+        this.obstacleCooldown = 1.0;
+        this.mistakes += 1;
+        this.totalAttempts += 1;
+        this.feedback = {
+          text: "HAZARD HIT!",
+          x: this.caliper.x,
+          y: this.caliper.y - 30,
+          color: "#ef4444",
+          timer: 1.0,
+        };
+      }
     }
 
     if (
@@ -184,6 +221,7 @@ export class Game {
     for (const conduit of this.conduits) {
       conduit.render(ctx);
     }
+    this.drawObstacles(ctx);
     this.caliper.render(ctx);
 
     if (this.feedback) {
@@ -309,6 +347,24 @@ export class Game {
     ctx.fillStyle = "#f87171";
     ctx.fillText("[2 / X] REJECT BIN", rejectX + binW / 2, binY + 26);
 
+    ctx.restore();
+  }
+
+  drawObstacles(ctx) {
+    if (!this.obstacles.length) return;
+    ctx.save();
+    for (const obs of this.obstacles) {
+      ctx.fillStyle = "#7f1d1d";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+      ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "700 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("HAZARD", obs.x + obs.width / 2, obs.y + 15);
+    }
     ctx.restore();
   }
 }

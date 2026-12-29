@@ -29,9 +29,10 @@ export class Conduit {
    * @param {number} y
    * @returns {Conduit}
    */
-  static createRandom(x, y) {
+  static createRandom(x, y, fractional = false) {
     const type = CONDUIT_TYPES[Math.floor(Math.random() * CONDUIT_TYPES.length)];
-    const width = Math.round(type.minWidth + Math.random() * (type.maxWidth - type.minWidth));
+    const raw = type.minWidth + Math.random() * (type.maxWidth - type.minWidth);
+    const width = fractional ? Math.round(raw * 2) / 2 : Math.round(raw);
     return new Conduit(x, y, width, type);
   }
 
